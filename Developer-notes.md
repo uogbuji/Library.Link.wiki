@@ -16,56 +16,15 @@ Actually at present, until pandoc supports Python 3 we have to generate an RST R
 
     #Update README.md
     vi README.md
-    #Generate RST from MD
-    pandoc -t rst README.md > /tmp/README.rst 
-    #Next copy the contents of /tmp/README.rst into the LONGDESC constant in setup.py
-    #Upload to PyPI Test
-    python setup.py sdist upload -r pypitest
-
-Now check the [updated package page](https://testpypi.python.org/pypi/Library.Link). For example if you're seeing raw RST description rather than HTML, it might be a [link whitelist issue](http://stackoverflow.com/questions/16367770/my-rst-readme-is-not-formatted-on-pypi-python-org).  Once it looks all good, proceed to the real release.
-
-First issue a pull request on GitHub to merge develop branch to master, then:
-
-    #Switch to master
-    git checkout master
 
     #Upload to PyPI
-    python setup.py sdist upload -r pypi
-    #Select tag name, update according to released version
-    #Tag release
-    export RELEASETAG=v0.3.1
-    git tag -a $RELEASETAG -m "Release of version $RELEASETAG" #Must be double, not single quotes
-    #Push the tag to Github
-    git push origin $RELEASETAG
-    #Hmm how about git push --tags origin master ?
+    python setup.py sdist #Then check the contents of dist folder
+    twine upload dist/*
 
-Note: if you make a mistake tagging you can undo it using:
+[Create release online](https://github.com/uogbuji/Library.Link/releases)
 
-    git tag -d $RELEASETAG
-    git push origin ":refs/tags/$RELEASETAG"
+Bump version for next release
 
-Finally switch back to develop branch
-
-    git checkout develop
-    #Bump version for next release
     vi lib/version.py
-
-Assumes you've set up `index-servers` in [`~/.pypirc`](https://docs.python.org/2/distutils/packageindex.html#pypirc) akin to:
-
-    # Tells distutils what package indexes you can push to
-    [distutils] 
-    index-servers =
-        pypi
-        pypitest
-
-    # authentication details for live PyPI
-    [pypi]
-    repository: https://pypi.python.org/pypi
-    username: {{your_username}}
-    password: {{your_password}}
-
-    # authentication details for test PyPI
-    [pypitest]
-    repository: https://testpypi.python.org/pypi
-    username: {{your_username}}
-    password: {{your_password}}
+    git commit -am "Bump version"
+    git push
